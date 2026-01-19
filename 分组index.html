@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心理学时空盲选系统 📱</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            margin-top: 15px;
+        }
+
+        .btn-teacher {
+            background: #e74c3c;
+            margin-top: 15px;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            margin-top: 15px;
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        /* 调整首页样式 */
+        .home-section {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .hero-image {
+            font-size: 80px;
+            margin: 20px 0;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .feature-list {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .feature-list li {
+            margin: 10px 0;
+            color: #666;
+        }
+
+        /* 盲选动画 */
+        .drawing-animation {
+            text-align: center;
+            padding: 40px 0;
+            display: none;
+        }
+
+        .drawing-animation.active {
+            display: block;
+        }
+
+        .crystal-ball {
+            font-size: 80px;
+            margin-bottom: 30px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .ritual-text {
+            font-size: 18px;
+            color: #667eea;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        .countdown {
+            font-size: 48px;
+            color: #e74c3c;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        /* 结果展示 */
+        .result-card {
+            text-align: center;
+            padding: 40px 0;
+            display: none;
+        }
+
+        .result-card.active {
+            display: block;
+        }
+
+        .result-emoji {
+            font-size: 100px;
+            margin-bottom: 20px;
+            animation: bounce 1s ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .psychologist-name {
+            font-size: 36px;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .psychologist-tag {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .psychologist-quote {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 16px;
+            color: #333;
+            font-style: italic;
+            border-left: 4px solid #667eea;
+        }
+
+        .task-box {
+            background: #e8f5e9;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 25px;
+        }
+
+        .task-box h3 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+
+        /* 二维码区域 - 只保留二维码和网址显示 */
+        .qr-section {
+            text-align: center;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .qr-code {
+            display: inline-block;
+            margin: 15px auto;
+            padding: 15px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .url-display {
+            font-size: 14px;
+            color: #1976d2;
+            word-break: break-all;
+            margin: 15px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            font-family: monospace;
+        }
+
+        .copy-btn {
+            background: #2196f3;
+            margin-top: 10px;
+        }
+
+        /* 教师面板 - 仅教师可见 */
+        .teacher-panel {
+            background: #fff3e0;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .group-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .group-item {
+            background: #f5f5f5;
+            margin-bottom: 10px;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .group-header {
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .student-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .student-chip {
+            background: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* 确认对话框 */
+        .confirm-dialog {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .confirm-dialog.active {
+            display: flex;
+        }
+
+        .confirm-box {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 400px;
+            margin: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .confirm-box h3 {
+            color: #e74c3c;
+            margin-bottom: 15px;
+        }
+
+        .confirm-box p {
+            margin-bottom: 20px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .confirm-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .confirm-buttons button {
+            flex: 1;
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .psychologist-name {
+                font-size: 28px;
+            }
+            
+            .confirm-box {
+                margin: 10px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>🎭 心理学时空盲选系统</h1>
+            <p>穿越百年，遇见你的心理学导师</p>
+        </div>
+
+        <!-- 内容区 -->
+        <div class="content">
+            <!-- ==================== 学生首页（无管理功能） ==================== -->
+            <div id="qrSection">
+                <!-- 功能介绍 -->
+                <div class="home-section">
+                    <div class="hero-image">🔮</div>
+                    <p style="font-size: 18px; color: #667eea; margin-bottom: 20px;">
+                        欢迎来到心理学时空盲选系统
+                    </p>
+                </div>
+
+                <!-- 二维码和网址显示 -->
+                <div class="qr-section">
+                    <h2>📱 扫码参与盲选</h2>
+                    <p>请将此二维码投影到大屏幕</p>
+                    <div class="qr-code">
+                        <div id="qrcode"></div>
+                    </div>
+                    <p style="color: #666; font-size: 14px; margin: 15px 0;">
+                        或直接访问以下网址：
+                    </p>
+                    <div class="url-display" id="currentUrl"></div>
+                    <button class="btn copy-btn" onclick="copyUrl()">📋 复制链接到剪贴板</button>
+                </div>
+
+                <!-- 功能说明 -->
+                <div class="feature-list">
+                    <h3 style="color: #667eea; margin-bottom: 15px;">📚 参与方式：</h3>
+                    <ul style="list-style: none;">
+                        <li>✅ 扫码或点击链接进入系统</li>
+                        <li>✅ 输入你的学号</li>
+                        <li>✅ 体验3秒神秘倒计时</li>
+                        <li>✅ 揭晓你的专属心理学导师</li>
+                    </ul>
+                </div>
+
+                <!-- 操作按钮 - 仅学生功能和教师入口 -->
+                <button class="btn" onclick="showStudentSection()">开始盲选 🎯</button>
+                <button class="btn btn-teacher" onclick="showTeacherLogin()">教师管理入口 🔒</button>
+            </div>
+
+            <!-- ==================== 学生盲选区 ==================== -->
+            <div id="studentSection" class="section">
+                <div class="input-group">
+                    <label for="studentId">🔑 请输入你的学号</label>
+                    <input type="text" id="studentId" placeholder="例如：2536084001" maxlength="10">
+                </div>
+                <button class="btn" onclick="startDraw()">开始灵魂连接 ✨</button>
+                <button class="btn btn-secondary" onclick="showQrSection()">返回首页</button>
+            </div>
+
+            <!-- ==================== 抽签动画 ==================== -->
+            <div id="drawingAnimation" class="drawing-animation">
+                <div class="crystal-ball">🔮</div>
+                <div class="ritual-text">正在连接心理学时空...</div>
+                <div class="ritual-text">16位大师的灵魂胶囊已激活...</div>
+                <div class="ritual-text" id="subText">你的潜意识正在选择...</div>
+                <div class="countdown" id="countdown"></div>
+            </div>
+
+            <!-- ==================== 结果展示 ==================== -->
+            <div id="resultCard" class="result-card">
+                <div class="result-emoji" id="resultEmoji"></div>
+                <div class="psychologist-name" id="psychologistName"></div>
+                <div class="psychologist-tag" id="psychologistTag"></div>
+                <div class="psychologist-quote" id="psychologistQuote"></div>
+                
+                <div class="task-box">
+                    <h3>📚 你的任务</h3>
+                    <p>阅读导师原著，理解思想精髓，在小组讨论中分享感悟</p>
+                </div>
+                
+                <button class="btn" onclick="resetForNext()">返回首页</button>
+            </div>
+
+            <!-- ==================== 教师登录 ==================== -->
+            <div id="teacherLogin" class="section">
+                <div class="teacher-panel">
+                    <h3>🔐 教师身份验证</h3>
+                    <p style="font-size: 14px; color: #666; margin-bottom: 15px;">
+                        请输入教师密码进入管理后台
+                    </p>
+                </div>
+                <div class="input-group">
+                    <label for="teacherPassword">密码</label>
+                    <input type="password" id="teacherPassword" placeholder="默认密码：psych2024">
+                </div>
+                <button class="btn" onclick="loginTeacher()">进入管理后台</button>
+                <button class="btn btn-secondary" onclick="showQrSection()">返回首页</button>
+            </div>
+
+            <!-- ==================== 教师管理面板（仅限教师） ==================== -->
+            <div id="teacherPanel" class="section">
+                <div class="teacher-panel">
+                    <h3>📊 教师管理面板</h3>
+                    <p style="font-size: 14px; color: #666;">
+                        查看分组进度、导出数据、重置分组
+                    </p>
+                </div>
+                
+                <div class="group-list" id="groupList">
+                    <!-- 动态生成分组列表 -->
+                </div>
+                
+                <!-- 管理按钮 - 仅教师可见 -->
+                <button class="btn" onclick="refreshGroups()">🔄 刷新数据</button>
+                <button class="btn btn-secondary" onclick="exportData()">📥 导出CSV数据</button>
+                <button class="btn btn-danger" onclick="confirmReset()">⚠️ 重置所有分组</button>
+                <button class="btn btn-secondary" onclick="logoutTeacher()">退出登录</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 确认重置对话框 ==================== -->
+    <div id="confirmDialog" class="confirm-dialog">
+        <div class="confirm-box">
+            <h3>⚠️ 确认重置分组</h3>
+            <p>
+                <strong>此操作将清空所有已分配的分组数据！</strong><br><br>
+                • 所有学生的分配结果将被删除<br>
+                • 分组数据将无法恢复<br>
+                • 需要重新开始分组流程<br><br>
+                请确认是否要执行此操作？
+            </p>
+            <div class="confirm-buttons">
+                <button class="btn btn-danger" onclick="resetAllData()">确认重置</button>
+                <button class="btn btn-secondary" onclick="closeConfirmDialog()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 数据配置 ====================
+        const PSYCHOLOGISTS = [
+            {"name": "冯特", "emoji": "🧪", "tag": "实验心理学之父", "quote": "心理学必须从哲学中解放出来！"},
+            {"name": "铁钦纳", "emoji": "🔬", "tag": "结构主义大师", "quote": "内省，是通向心理元素的唯一道路"},
+            {"name": "詹姆斯", "emoji": "🌊", "tag": "意识流诗人", "quote": "意识就像一条流动的河"},
+            {"name": "华生", "emoji": "🐭", "tag": "行为主义革命家", "quote": "给我一打婴儿，我能让他们成为任何人"},
+            {"name": "斯金纳", "emoji": "🕊️", "tag": "箱子里的魔术师", "quote": "行为由后果塑造"},
+            {"name": "班杜拉", "emoji": "🎭", "tag": "观察学习达人", "quote": "你可以通过观察成为任何人"},
+            {"name": "弗洛伊德", "emoji": "🛋️", "tag": "解梦大师", "quote": "你的梦境在悄悄告诉你真相"},
+            {"name": "荣格", "emoji": "🌙", "tag": "集体潜意识探险家", "quote": "每个人都有一个内在的原型世界"},
+            {"name": "阿德勒", "emoji": "💪", "tag": "自卑与超越导师", "quote": "自卑感是进步的动力"},
+            {"name": "艾里克森", "emoji": "🎢", "tag": "人生八阶段导航员", "quote": "每一阶段都是成长的契机"},
+            {"name": "柯勒", "emoji": "🦍", "tag": "顿悟发现者", "quote": "智慧在一瞬间闪现"},
+            {"name": "勒温", "emoji": "🎯", "tag": "场论导演", "quote": "行为是人与环境的舞蹈"},
+            {"name": "皮亚杰", "emoji": "🧸", "tag": "儿童智慧守护者", "quote": "孩子会自己建构世界的意义"},
+            {"name": "马斯洛", "emoji": "🌟", "tag": "需求金字塔建筑师", "quote": "成为你自己，这是最高级的需求"},
+            {"name": "罗杰斯", "emoji": "🤗", "tag": "无条件积极关怀者", "quote": "每个人都有自我实现的潜能"},
+            {"name": "老子", "emoji": "☯️", "tag": "东方智慧哲人", "quote": "道法自然，无为而无不为"}
+        ];
+
+        const STUDENTS = {
+            2536084001: "宋佳慧", 2536084002: "冯昊佳", 2536084003: "余奕含",
+            2536084004: "贺芯仪", 2536084005: "樊浩阳", 2536084006: "王怡悦",
+            2536084007: "张冰玉", 2536084008: "石志鹏", 2536084009: "宋歌",
+            2536084010: "王紫瑶", 2536084011: "范冬凌", 2536084012: "刘亦心",
+            2536084013: "赵欣钰", 2536084014: "周梦琪", 2536084015: "胡向怡",
+            2536084016: "贺钰涵", 2536084017: "杨越", 2536084018: "李佳忆",
+            2536084019: "殷城", 2536084020: "古辰曦", 2536084021: "赵以琳",
+            2536084022: "许轶轩", 2536084023: "李明洋", 2536084024: "刘铮",
+            2536084025: "韩梦琦", 2536084026: "李帅仪", 2536084027: "张帅宁",
+            2536084028: "李容亦", 2536084029: "吕铭涵", 2536084030: "郭振鹏",
+            2536084031: "杨奇浩", 2536084032: "马子涵", 2536084033: "刘佳音",
+            2536084034: "贾思语", 2536084035: "赵梦依", 2536084036: "苏佳浩",
+            2536084037: "肖尚儒", 2536084038: "班家鑫", 2536084039: "罗惠文",
+            2536084040: "顾鑫", 2536084042: "马冉", 2536084043: "郭家曦",
+            2536084045: "张悦", 2536084046: "王晨新", 2536084047: "孙锦坤",
+            2536084048: "张越", 2536084049: "凡雨杭", 2536084050: "边恒",
+            2536084051: "李绍康", 2536084052: "杨皓茗", 2536084053: "柳雅菲",
+            2536084054: "陈莹", 2536084055: "耿志恒", 2536084056: "刘耀越",
+            2536084057: "梁枫", 2536084058: "杜慧容", 2536084059: "谷思楠",
+            2536084060: "娄婉钰", 2536084061: "王钰琦", 2536084062: "安泓睿",
+            2536084063: "姚星宇", 2536084065: "宋佳琳", 2536084066: "闫梦迪",
+            2536084067: "张俊姿", 2536084068: "李雯", 2536084069: "王磊",
+            2536084070: "王梓涵"
+        };
+
+        // ==================== 数据管理类 ====================
+        class StorageManager {
+            static getAssignments() {
+                const data = localStorage.getItem('psychologyAssignments');
+                return data ? JSON.parse(data) : {};
+            }
+
+            static saveAssignments(assignments) {
+                localStorage.setItem('psychologyAssignments', JSON.stringify(assignments));
+            }
+
+            static getGroups() {
+                const assignments = this.getAssignments();
+                const groups = {};
+                
+                PSYCHOLOGISTS.forEach(psy => {
+                    groups[psy.name] = [];
+                });
+
+                Object.entries(assignments).forEach(([studentId, psychologist]) => {
+                    if (groups[psychologist.name]) {
+                        groups[psychologist.name].push(parseInt(studentId));
+                    }
+                });
+
+                return groups;
+            }
+
+            static addAssignment(studentId, psychologist) {
+                const assignments = this.getAssignments();
+                assignments[studentId] = psychologist;
+                this.saveAssignments(assignments);
+            }
+
+            static hasAssigned(studentId) {
+                const assignments = this.getAssignments();
+                return assignments.hasOwnProperty(studentId);
+            }
+
+            static getAssignment(studentId) {
+                const assignments = this.getAssignments();
+                return assignments[studentId];
+            }
+
+            static clearAllData() {
+                localStorage.removeItem('psychologyAssignments');
+            }
+
+            static exportAllData() {
+                const assignments = this.getAssignments();
+                let csv = '学号,姓名,分配的心理学家,导师标签\n';
+                Object.entries(assignments).forEach(([studentId, psychologist]) => {
+                    const name = STUDENTS[studentId] || '未知';
+                    csv += `${studentId},${name},${psychologist.name},${psychologist.tag}\n`;
+                });
+                return csv;
+            }
+        }
+
+        // ==================== 页面控制 ====================
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+            document.getElementById('qrSection').style.display = 'block';
+        }
+
+        function showQrSection() {
+            document.getElementById('qrSection').style.display = 'block';
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+        }
+
+        function showStudentSection() {
+            showSection('studentSection');
+            document.getElementById('studentId').focus();
+        }
+
+        function showTeacherLogin() {
+            showSection('teacherLogin');
+            document.getElementById('teacherPassword').focus();
+            document.getElementById('qrSection').style.display = 'none';
+        }
+
+        function logoutTeacher() {
+            showQrSection();
+        }
+
+        // ==================== 二维码和网址 ====================
+        function generateQRCode() {
+            const url = window.location.href;
+            document.getElementById('currentUrl').textContent = url;
+            
+            new QRCode(document.getElementById("qrcode"), {
+                text: url,
+                width: 200,
+                height: 200,
+                colorDark: "#667eea",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        function copyUrl() {
+            const url = window.location.href;
+            navigator.clipboard.writeText(url).then(() => {
+                alert('✅ 链接已复制到剪贴板！\n\n可以粘贴到班级群或分享给同学了。');
+            }).catch(() => {
+                // 降级方案
+                const textArea = document.createElement('textarea');
+                textArea.value = url;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('✅ 链接已复制到剪贴板！');
+            });
+        }
+
+        // ==================== 盲选逻辑 ====================
+        function getRandomPsychologist() {
+            const groups = StorageManager.getGroups();
+            
+            const groupSizes = Object.values(groups).map(group => group.length);
+            const minSize = Math.min(...groupSizes);
+            
+            const smallestGroups = Object.entries(groups)
+                .filter(([_, students]) => students.length === minSize)
+                .map(([name, _]) => name);
+            
+            const selectedName = smallestGroups[Math.floor(Math.random() * smallestGroups.length)];
+            
+            return PSYCHOLOGISTS.find(psy => psy.name === selectedName);
+        }
+
+        function startDraw() {
+            const studentId = document.getElementById('studentId').value.trim();
+            
+            if (!STUDENTS[studentId]) {
+                alert('⚠️ 学号不存在！请检查后重新输入');
+                return;
+            }
+            
+            if (StorageManager.hasAssigned(studentId)) {
+                const psychologist = StorageManager.getAssignment(studentId);
+                alert(`📝 ${STUDENTS[studentId]}，你已经参与过盲选了！\n你的导师是：${psychologist.emoji} ${psychologist.name}`);
+                document.getElementById('studentId').value = '';
+                return;
+            }
+            
+            showSection('drawingAnimation');
+            
+            const subTexts = [
+                '你的潜意识正在选择...',
+                '时空能量正在汇聚...',
+                '心理学家的灵魂在召唤...'
+            ];
+            
+            let subIndex = 0;
+            const subInterval = setInterval(() => {
+                document.getElementById('subText').textContent = subTexts[subIndex];
+                subIndex = (subIndex + 1) % subTexts.length;
+            }, 800);
+            
+            let count = 3;
+            const countInterval = setInterval(() => {
+                document.getElementById('countdown').textContent = count;
+                count--;
+                
+                if (count < 0) {
+                    clearInterval(countInterval);
+                    clearInterval(subInterval);
+                    document.getElementById('countdown').textContent = '';
+                    showResult(studentId);
+                }
+            }, 800);
+        }
+
+        function showResult(studentId) {
+            const psychologist = getRandomPsychologist();
+            StorageManager.addAssignment(studentId, psychologist);
+            
+            document.getElementById('resultEmoji').textContent = psychologist.emoji;
+            document.getElementById('psychologistName').textContent = psychologist.name;
+            document.getElementById('psychologistTag').textContent = `🎭 ${psychologist.tag}`;
+            document.getElementById('psychologistQuote').textContent = `"${psychologist.quote}"`;
+            
+            showSection('resultCard');
+        }
+
+        function resetForNext() {
+            document.getElementById('studentId').value = '';
+            showQrSection();
+        }
+
+        // ==================== 教师管理 ====================
+        function loginTeacher() {
+            const password = document.getElementById('teacherPassword').value;
+            
+            if (password === 'psych2024') {
+                showSection('teacherPanel');
+                refreshGroups();
+                document.getElementById('teacherPassword').value = '';
+                document.getElementById('qrSection').style.display = 'none';
+            } else {
+                alert('❌ 密码错误！');
+                document.getElementById('teacherPassword').focus();
+            }
+        }
+
+        function refreshGroups() {
+            const groups = StorageManager.getGroups();
+            const assignments = StorageManager.getAssignments();
+            const groupList = document.getElementById('groupList');
+            
+            groupList.innerHTML = '';
+            
+            const totalAssigned = Object.keys(assignments).length;
+            const summary = document.createElement('div');
+            summary.className = 'teacher-panel';
+            summary.innerHTML = `
+                <p style="margin: 0;">✅ 已分配：${totalAssigned} / 67 人</p>
+                <p style="margin: 5px 0 0 0;">📊 完成率：${Math.round(totalAssigned / 67 * 100)}%</p>
+                ${totalAssigned === 0 ? '<p style="margin: 5px 0 0 0; color: #e74c3c;">⚠️ 暂无分配数据</p>' : ''}
+            `;
+            groupList.appendChild(summary);
+            
+            const sortedGroups = Object.entries(groups)
+                .sort(([,a], [,b]) => a.length - b.length);
+            
+            sortedGroups.forEach(([psyName, students]) => {
+                const psychologist = PSYCHOLOGISTS.find(p => p.name === psyName);
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'group-item';
+                
+                const header = document.createElement('div');
+                header.className = 'group-header';
+                header.innerHTML = `${psychologist.emoji} ${psyName} (${students.length}人)`;
+                
+                const studentList = document.createElement('div');
+                studentList.className = 'student-list';
+                
+                if (students.length === 0) {
+                    studentList.innerHTML = '<span style="color: #999; font-size: 14px;">暂无学生</span>';
+                } else {
+                    students.forEach(studentId => {
+                        const chip = document.createElement('span');
+                        chip.className = 'student-chip';
+                        chip.textContent = `${STUDENTS[studentId]} (${studentId})`;
+                        studentList.appendChild(chip);
+                    });
+                }
+                
+                groupDiv.appendChild(header);
+                groupDiv.appendChild(studentList);
+                groupList.appendChild(groupDiv);
+            });
+        }
+
+        function exportData() {
+            const csv = StorageManager.exportAllData();
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', '心理学分组结果.csv');
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            alert('✅ 分组数据已导出！');
+        }
+
+        function confirmReset() {
+            document.getElementById('confirmDialog').classList.add('active');
+        }
+
+        function closeConfirmDialog() {
+            document.getElementById('confirmDialog').classList.remove('active');
+        }
+
+        function resetAllData() {
+            StorageManager.clearAllData();
+            closeConfirmDialog();
+            refreshGroups();
+            alert('✅ 分组数据已清空！\n\n可以重新开始盲选流程了。');
+            console.log('所有分组数据已重置');
+        }
+
+        // ==================== 初始化 ====================
+        window.onload = function() {
+            generateQRCode();
+            
+            document.getElementById('studentId').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') startDraw();
+            });
+            
+            document.getElementById('teacherPassword').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') loginTeacher();
+            });
+            
+            // 处理URL参数
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('mode') === 'student') {
+                showStudentSection();
+            } else if (params.get('mode') === 'teacher') {
+                showTeacherLogin();
+            }
+        };
+    </script>
+    </body>
+</html>
